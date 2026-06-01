@@ -1,0 +1,2155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VeloX Entregas — Motoboy & Transportadora</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy-bg: #030712;
+  --navy: #0b1528;
+  --navy2: #0f1d35;
+  --navy3: #172a45;
+  --navy4: #223c66;
+  --yellow: #fbbf24;
+  --yellow-glow: rgba(251, 191, 36, 0.4);
+  --yellow2: #f59e0b;
+  --yellow3: #fde047;
+  --blue: #3b82f6;
+  --blue-glow: rgba(59, 130, 246, 0.4);
+  --blue2: #2563eb;
+  --text: #f3f4f6;
+  --muted: #9ca3af;
+  --border: rgba(251, 191, 36, 0.12);
+  --card: rgba(255, 255, 255, 0.03);
+  --card-hover: rgba(255, 255, 255, 0.06);
+  --font-display: 'Outfit', sans-serif;
+  --font-body: 'Plus Jakarta Sans', sans-serif;
+  --radius: 12px;
+  --radius-lg: 20px;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font-body);
+  background:var(--navy-bg);
+  color:var(--text);
+  overflow-x:hidden;
+  position:relative;
+}
+
+/* ── AMBIENT GLOW BLOBS ── */
+.glow-blob {
+  position: absolute;
+  width: 450px;
+  height: 450px;
+  border-radius: 50%;
+  filter: blur(140px);
+  opacity: 0.12;
+  pointer-events: none;
+  z-index: 0;
+}
+.blob-1 { background: var(--yellow); top: -100px; right: -50px; }
+.blob-2 { background: var(--blue); bottom: 15%; left: -100px; }
+.blob-3 { background: var(--yellow); bottom: -100px; right: -100px; }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:8px}
+::-webkit-scrollbar-track{background:var(--navy-bg)}
+::-webkit-scrollbar-thumb{background:var(--navy4);border-radius:4px;border:2px solid var(--navy-bg)}
+::-webkit-scrollbar-thumb:hover{background:var(--yellow)}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideRight{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(251, 191, 36, 0.4)}50%{box-shadow:0 0 0 12px rgba(251, 191, 36, 0)}}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes pulse-green {
+  0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6); }
+  70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
+.fade-up{animation:fadeUp 0.6s ease both}
+.fade-in{animation:fadeIn 0.4s ease both}
+
+/* ── NAV BAR ── */
+nav {
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  background:rgba(3, 7, 18, 0.75);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid rgba(255,255,255,0.06);
+  height:72px;display:flex;align-items:center;
+  padding:0 32px;transition:all 0.3s
+}
+.nav-inner{
+  max-width:1200px;width:100%;margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;gap:12px
+}
+.logo{
+  font-family:var(--font-display);font-size:28px;font-weight:900;
+  color:var(--yellow);letter-spacing:-0.5px;cursor:pointer;
+  display:flex;align-items:center;gap:8px
+}
+.logo span{color:var(--text);font-weight:400;font-size:14px;letter-spacing:0}
+.nav-links{display:flex;align-items:center;gap:8px}
+.nav-link{
+  color:var(--muted);font-size:14px;font-weight:500;
+  padding:8px 16px;border-radius:8px;cursor:pointer;
+  transition:all 0.2s;white-space:nowrap;position:relative
+}
+.nav-link:hover, .nav-link.active{color:var(--text);background:rgba(255,255,255,0.03)}
+.nav-link.active::after{
+  content:'';position:absolute;bottom:-4px;left:16px;right:16px;
+  height:2.5px;background:var(--yellow);border-radius:2px;
+  box-shadow:0 0 8px var(--yellow-glow)
+}
+.nav-cta{
+  background:linear-gradient(135deg, var(--yellow), var(--yellow2));
+  color:var(--navy-bg);font-weight:800;font-size:13px;
+  padding:10px 22px;border-radius:8px;cursor:pointer;border:none;
+  transition:all 0.2s;margin-left:8px;font-family:var(--font-body);
+  box-shadow:0 4px 14px rgba(251, 191, 36, 0.25)
+}
+.nav-cta:hover{
+  transform:translateY(-1px);
+  box-shadow:0 6px 20px rgba(251, 191, 36, 0.4)
+}
+
+/* Hamburguer Mobile */
+.menu-btn {
+  display:none;
+  background:transparent;
+  border:none;
+  cursor:pointer;
+  padding:8px;
+  z-index:210
+}
+.menu-btn .bar {
+  display:block;
+  width:24px;
+  height:2px;
+  margin:5px auto;
+  transition:all 0.3s ease-in-out;
+  background-color:var(--text)
+}
+
+/* ── SECTIONS & TRANSITIONS ── */
+section{display:none;padding-top:72px;min-height:100vh;position:relative;z-index:1}
+section.active{
+  display:block;
+  animation:pageFadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) both
+}
+@keyframes pageFadeIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── HOME / HERO ── */
+.hero{
+  position:relative;overflow:hidden;
+  min-height:calc(100vh - 72px);
+  display:flex;align-items:center;
+  padding:80px 32px;
+}
+.hero-grid{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(251,191,36,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(251,191,36,0.03) 1px, transparent 1px);
+  background-size:60px 60px;
+  mask-image:radial-gradient(ellipse 80% 80% at 50% 50%, black, transparent);
+  pointer-events:none
+}
+.hero-inner{
+  max-width:1200px;margin:0 auto;position:relative;z-index:1;width:100%
+}
+.hero-split{
+  display:grid;grid-template-columns:1.2fr 1fr;gap:48px;align-items:center
+}
+.hero-tag{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(251, 191, 36, 0.08);
+  border:1px solid rgba(251, 191, 36, 0.25);
+  color:var(--yellow);font-size:12px;font-weight:700;letter-spacing:1.5px;
+  padding:6px 14px;border-radius:20px;text-transform:uppercase;
+  margin-bottom:24px
+}
+.hero h1{
+  font-family:var(--font-display);font-size:clamp(44px,6vw,72px);
+  font-weight:900;line-height:0.95;letter-spacing:-1.5px;
+  color:var(--text);margin-bottom:24px
+}
+.hero h1 em{
+  color:var(--yellow);font-style:normal;
+  text-shadow: 0 0 20px rgba(251, 191, 36, 0.2)
+}
+.hero-sub{
+  color:var(--muted);font-size:18px;line-height:1.7;
+  max-width:540px;margin-bottom:40px;font-weight:400
+}
+.hero-actions{display:flex;gap:16px;flex-wrap:wrap}
+.btn-primary{
+  background:linear-gradient(135deg, var(--yellow), var(--yellow2));
+  color:var(--navy-bg);font-weight:800;font-size:15px;
+  padding:14px 32px;border-radius:10px;border:none;cursor:pointer;
+  font-family:var(--font-body);transition:all 0.2s;
+  display:inline-flex;align-items:center;gap:8px;
+  box-shadow:0 6px 18px rgba(251, 191, 36, 0.25)
+}
+.btn-primary:hover{
+  transform:translateY(-2px);
+  box-shadow:0 8px 24px rgba(251, 191, 36, 0.4)
+}
+.btn-primary:active{transform:translateY(0)}
+
+.btn-secondary{
+  background:rgba(255,255,255,0.03);color:var(--text);
+  font-weight:600;font-size:15px;padding:14px 32px;
+  border-radius:10px;border:1px solid rgba(255,255,255,0.12);
+  cursor:pointer;font-family:var(--font-body);transition:all 0.2s
+}
+.btn-secondary:hover{
+  border-color:var(--yellow);color:var(--yellow);
+  background:rgba(251, 191, 36, 0.05)
+}
+
+/* HERO DASHBOARD MOCKUP */
+.hero-dashboard {
+  background: rgba(15, 23, 42, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-lg);
+  padding: 24px;position: relative;overflow: hidden;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+}
+.dash-glow {
+  position: absolute;top: -150px;right: -150px;
+  width: 300px;height: 300px;
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.12) 0%, transparent 70%);
+  z-index: 0;pointer-events: none;
+}
+.dash-header {
+  display: flex;align-items: center;gap: 10px;
+  margin-bottom: 20px;position: relative;z-index: 1;
+}
+.dash-dot-live {
+  width: 8px;height: 8px;background: #10b981;
+  border-radius: 50%;animation: pulse-green 1.5s infinite;
+}
+.dash-title {
+  font-family: var(--font-display);font-weight: 700;
+  font-size: 14px;letter-spacing: 1px;color: var(--text);
+  margin-right: auto;
+}
+.dash-badge {
+  background: rgba(251, 191, 36, 0.1);
+  border: 1px solid rgba(251, 191, 36, 0.2);
+  color: var(--yellow);font-size: 11px;font-weight: 700;
+  padding: 4px 10px;border-radius: 12px;text-transform: uppercase;
+}
+.dash-stats {
+  display: grid;grid-template-columns: repeat(3, 1fr);gap: 12px;
+  background: rgba(255, 255, 255, 0.02);border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: var(--radius);padding: 14px;margin-bottom: 20px;
+}
+.ds-item {text-align: center}
+.ds-val {
+  font-family: var(--font-display);font-size: 18px;
+  font-weight: 800;color: var(--text);
+}
+.ds-val.text-yellow {color: var(--yellow)}
+.ds-lbl {font-size: 10px;color: var(--muted);margin-top: 2px;text-transform: uppercase}
+
+.mini-map-container {
+  height: 180px;background: #020617;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: var(--radius);overflow: hidden;
+  position: relative;margin-bottom: 20px;
+}
+.radar-scanner {
+  position: absolute;top: 50%;left: 50%;
+  width: 300px;height: 300px;margin-left: -150px;margin-top: -150px;
+  background: conic-gradient(from 0deg, rgba(251, 191, 36, 0.06) 0deg, transparent 90deg);
+  border-radius: 50%;pointer-events: none;
+  animation: spin 5s linear infinite;
+}
+.mini-map-svg {width: 100%;height: 100%}
+.radar-coords {
+  position: absolute;bottom: 8px;left: 12px;
+  font-family: monospace;font-size: 8px;color: var(--muted);
+  letter-spacing: 0.5px;
+}
+.dash-route-card {
+  display: flex;flex-direction: column;gap: 8px;
+  background: rgba(255, 255, 255, 0.02);border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: var(--radius);padding: 14px;
+}
+.drc-node {display: flex;align-items: center;gap: 10px}
+.drc-icon {
+  font-size: 8px;display: flex;align-items: center;justify-content: center;
+  width: 14px;height: 14px;border-radius: 50%;
+}
+.drc-icon.bg-blue {background: rgba(59, 130, 246, 0.2);color: var(--blue)}
+.drc-icon.bg-yellow {background: rgba(251, 191, 36, 0.2);color: var(--yellow)}
+.drc-text {font-size: 12px;color: var(--text);font-weight: 500}
+.drc-line {width: 1px;height: 12px;background: rgba(255, 255, 255, 0.1);margin-left: 6px}
+
+/* ── STATS BAR ── */
+.stats-bar{
+  background:var(--navy);
+  border-top:1px solid rgba(255,255,255,0.06);
+  border-bottom:1px solid rgba(255,255,255,0.06);
+  padding:36px 32px;position:relative;z-index:2
+}
+.stats-inner{
+  max-width:1200px;margin:0 auto;
+  display:grid;grid-template-columns:repeat(4,1fr);gap:24px
+}
+.stat-item{text-align:center;transition:all 0.3s}
+.stat-item:hover{transform:translateY(-2px)}
+.stat-num{
+  font-family:var(--font-display);font-size:44px;font-weight:900;
+  color:var(--yellow);line-height:1;
+  text-shadow:0 0 15px var(--yellow-glow)
+}
+.stat-label{color:var(--muted);font-size:13px;margin-top:6px;font-weight:500;text-transform:uppercase}
+
+/* ── SERVICES PREVIEW ── */
+.services-preview{padding:80px 32px;position:relative}
+.section-header{text-align:center;margin-bottom:56px}
+.section-label{
+  color:var(--yellow);font-size:12px;font-weight:700;
+  letter-spacing:3px;text-transform:uppercase;margin-bottom:12px
+}
+.section-title{
+  font-family:var(--font-display);font-size:clamp(32px,5vw,48px);
+  font-weight:900;color:var(--text);line-height:1.05
+}
+.section-sub{color:var(--muted);font-size:18px;margin-top:12px;font-weight:400}
+.services-grid{
+  max-width:1200px;margin:0 auto;
+  display:grid;grid-template-columns:repeat(3,1fr);gap:24px
+}
+.service-card{
+  background:var(--card);border:1px solid rgba(255,255,255,0.06);
+  border-radius:var(--radius-lg);padding:40px 32px;
+  cursor:pointer;transition:all 0.3s;position:relative;overflow:hidden;
+  backdrop-filter:blur(8px)
+}
+.service-card::before{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(251,191,36,0.08),transparent);
+  opacity:0;transition:opacity 0.3s
+}
+.service-card:hover{
+  border-color:rgba(251,191,36,0.4);
+  transform:translateY(-6px);
+  box-shadow:0 20px 40px rgba(0,0,0,0.4);
+  background:var(--card-hover)
+}
+.service-card:hover::before{opacity:1}
+.service-icon{
+  font-size:48px;margin-bottom:24px;display:block;
+  transition:transform 0.3s
+}
+.service-card:hover .service-icon{
+  transform:scale(1.1) rotate(5deg)
+}
+.service-name{
+  font-family:var(--font-display);font-size:26px;font-weight:800;
+  color:var(--text);margin-bottom:12px
+}
+.service-desc{color:var(--muted);font-size:15px;line-height:1.6;margin-bottom:24px}
+.service-tags{display:flex;flex-wrap:wrap;gap:6px}
+.service-tag{
+  background:rgba(251,191,36,0.1);
+  border:1px solid rgba(251,191,36,0.2);color:var(--yellow);
+  font-size:11px;font-weight:700;padding:6px 12px;border-radius:20px;
+}
+
+/* ── HOW IT WORKS ── */
+.how-section{
+  background:var(--navy2);padding:80px 32px;
+  border-top:1px solid rgba(255,255,255,0.04);
+  border-bottom:1px solid rgba(255,255,255,0.04);
+}
+.steps-grid{
+  max-width:1100px;margin:0 auto;
+  display:grid;grid-template-columns:repeat(4,1fr);gap:24px;
+  position:relative
+}
+.steps-grid::before{
+  content:"";position:absolute;top:40px;left:10%;right:10%;height:2px;
+  background:linear-gradient(90deg,var(--yellow),var(--blue),var(--yellow));
+  z-index:0;opacity:0.3
+}
+.step{text-align:center;position:relative;z-index:1;padding:0 12px}
+.step-num{
+  width:80px;height:80px;border-radius:50%;
+  background:var(--navy-bg);border:2px solid var(--yellow);
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 24px;font-family:var(--font-display);
+  font-size:32px;font-weight:900;color:var(--yellow);
+  box-shadow:0 0 15px var(--yellow-glow);
+  transition:transform 0.3s
+}
+.step:hover .step-num{
+  transform:scale(1.08) rotate(5deg)
+}
+.step-title{font-weight:800;font-size:16px;color:var(--text);margin-bottom:8px;font-family:var(--font-display)}
+.step-desc{color:var(--muted);font-size:14px;line-height:1.6}
+
+/* ── CALCULATOR ── */
+.calc-section{padding:60px 32px}
+.calc-container{max-width:1200px;margin:0 auto}
+.calc-grid{display:grid;grid-template-columns:440px 1fr;gap:36px;align-items:start}
+.calc-form-panel{
+  background:var(--navy2);border:1px solid rgba(255,255,255,0.06);
+  border-radius:var(--radius-lg);padding:36px;position:sticky;top:92px;
+  backdrop-filter:blur(10px)
+}
+.calc-form-panel h2{
+  font-family:var(--font-display);font-size:30px;font-weight:800;
+  color:var(--text);margin-bottom:6px
+}
+.calc-form-panel .sub{color:var(--muted);font-size:14px;margin-bottom:28px}
+
+.form-group{margin-bottom:20px;position:relative}
+.form-label{color:var(--muted);font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;display:block;margin-bottom:8px}
+.form-input,.form-select,.form-textarea{
+  width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);
+  color:var(--text);border-radius:8px;padding:12px 16px;
+  font-size:14px;outline:none;font-family:var(--font-body);
+  transition:all 0.2s
+}
+.form-input:focus,.form-select:focus,.form-textarea:focus{
+  border-color:var(--yellow);background:rgba(251,191,36,0.04);
+  box-shadow:0 0 10px rgba(251,191,36,0.1)
+}
+.form-input::placeholder{color:#4b5563}
+.form-select option{background:var(--navy2);color:var(--text)}
+.dims-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.dim-wrap{position:relative}
+.dim-unit{
+  position:absolute;right:12px;top:50%;transform:translateY(-50%);
+  color:var(--muted);font-size:11px;pointer-events:none
+}
+
+/* Autocomplete Suggestion Dropdowns */
+.suggestions-box {
+  position: absolute;top: 100%;left: 0;right: 0;
+  background: var(--navy2);border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 8px;margin-top: 4px;max-height: 200px;
+  overflow-y: auto;z-index: 100;display: none;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+}
+.suggestion-item {
+  padding: 10px 14px;font-size: 13px;color: var(--text);
+  cursor: pointer;transition: background 0.2s;
+  border-bottom: 1px solid rgba(255,255,255,0.02);
+}
+.suggestion-item:hover {
+  background: rgba(251, 191, 36, 0.08);color: var(--yellow);
+}
+
+.calc-btn{
+  width:100%;background:linear-gradient(135deg, var(--yellow), var(--yellow2));
+  color:var(--navy-bg);font-weight:800;font-size:16px;padding:16px;
+  border-radius:10px;border:none;cursor:pointer;
+  font-family:var(--font-display);letter-spacing:0.5px;
+  transition:all 0.2s;margin-top:10px;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  box-shadow:0 4px 14px rgba(251, 191, 36, 0.25)
+}
+.calc-btn:hover{
+  background:var(--yellow3);
+  box-shadow:0 8px 24px rgba(251, 191, 36, 0.4);
+  transform:translateY(-1px)
+}
+.calc-btn:active{transform:scale(0.99) translateY(0)}
+.calc-btn.loading{opacity:0.7;cursor:wait}
+.spinner{
+  width:18px;height:18px;border:2px solid transparent;
+  border-top-color:var(--navy-bg);border-radius:50%;
+  animation:spin 0.7s linear infinite;display:none
+}
+.calc-btn.loading .spinner{display:inline-block}
+.calc-btn.loading .btn-txt{display:none}
+
+/* RESULTS PANEL */
+.calc-results{display:none}
+.calc-results.show{display:block;animation:fadeIn 0.4s ease}
+.route-info{
+  background:var(--navy2);border:1px solid rgba(255,255,255,0.06);
+  border-radius:var(--radius-lg);padding:24px;
+  margin-bottom:24px;display:flex;gap:24px;align-items:center
+}
+.route-point{flex:1}
+.rp-label{color:var(--muted);font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px}
+.rp-addr{color:var(--text);font-size:15px;font-weight:600;line-height:1.4}
+.route-arrow{color:var(--yellow);font-size:28px;flex-shrink:0}
+.route-meta{
+  background:var(--navy3);border-radius:10px;padding:10px 20px;
+  display:flex;gap:24px;text-align:center;flex-shrink:0;
+  border:1px solid rgba(255,255,255,0.03)
+}
+.rm-item .rm-val{color:var(--yellow);font-family:var(--font-display);font-size:22px;font-weight:800}
+.rm-item .rm-lbl{color:var(--muted);font-size:10px;margin-top:2px;text-transform:uppercase;font-weight:600}
+
+/* MAP */
+.map-container{
+  background:var(--navy3);border:1px solid rgba(255,255,255,0.06);
+  border-radius:var(--radius-lg);overflow:hidden;
+  height:340px;margin-bottom:24px;position:relative
+}
+.map-placeholder{
+  width:100%;height:100%;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:16px;
+  background:linear-gradient(135deg,var(--navy2),var(--navy3))
+}
+.map-svg{width:100%;height:100%;position:absolute;inset:0}
+
+/* Vehicle marker along SVG Path */
+.map-vehicle {
+  font-size: 26px;
+  transform-box: fill-box;
+  transform-origin: center;
+  offset-rotate: auto;
+  animation: drive 4.5s linear infinite;
+}
+@keyframes drive {
+  0% { offset-distance: 0%; }
+  100% { offset-distance: 100%; }
+}
+
+/* MODALITY CARDS */
+.modality-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px}
+.mod-card{
+  background:var(--navy2);border:1px solid rgba(255,255,255,0.06);
+  border-radius:var(--radius-lg);padding:24px 20px;
+  cursor:pointer;transition:all 0.25s;position:relative;overflow:hidden
+}
+.mod-card.selected,.mod-card:hover{
+  border-color:var(--yellow);
+  background:rgba(251,191,36,0.03);
+  transform:translateY(-2px);
+  box-shadow:0 10px 20px rgba(0,0,0,0.3)
+}
+.mod-card.selected::after{
+  content:"✓";position:absolute;top:12px;right:14px;
+  background:var(--yellow);color:var(--navy-bg);
+  width:22px;height:22px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:900;
+  box-shadow:0 0 10px var(--yellow-glow)
+}
+.mod-icon{font-size:36px;margin-bottom:12px;display:block}
+.mod-name{font-family:var(--font-display);font-size:20px;font-weight:800;color:var(--text);margin-bottom:6px}
+.mod-desc{color:var(--muted);font-size:13px;margin-bottom:16px;line-height:1.5}
+.mod-price{
+  font-family:var(--font-display);font-size:30px;font-weight:900;
+  color:var(--yellow);line-height:1
+}
+.mod-price span{color:var(--muted);font-size:13px;font-weight:400}
+.mod-prazo{color:var(--muted);font-size:13px;margin-top:6px}
+
+.calc-actions-row {
+  display:grid;grid-template-columns:1fr 1fr;gap:16px;
+}
+.whatsapp-btn{
+  width:100%;background:#25D366;color:#fff;
+  font-weight:800;font-size:15px;padding:16px;
+  border-radius:10px;border:none;cursor:pointer;
+  font-family:var(--font-display);letter-spacing:0.5px;
+  transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:10px;
+  box-shadow:0 6px 16px rgba(37,211,102,0.2)
+}
+.whatsapp-btn:hover{background:#1ebe5d;box-shadow:0 8px 24px rgba(37,211,102,0.35);transform:translateY(-2px)}
+.whatsapp-btn:disabled{opacity:0.5;cursor:not-allowed;transform:none;box-shadow:none}
+
+.site-sched-btn{
+  width:100%;background:linear-gradient(135deg, var(--blue), var(--blue2));color:#fff;
+  font-weight:800;font-size:15px;padding:16px;
+  border-radius:10px;border:none;cursor:pointer;
+  font-family:var(--font-display);letter-spacing:0.5px;
+  transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:10px;
+  box-shadow:0 6px 16px rgba(59, 130, 246, 0.2)
+}
+.site-sched-btn:hover{background:var(--blue2);box-shadow:0 8px 24px rgba(59, 130, 246, 0.35);transform:translateY(-2px)}
+.site-sched-btn:disabled{opacity:0.5;cursor:not-allowed;transform:none;box-shadow:none}
+
+.cubagem-info{
+  background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.25);
+  border-radius:8px;padding:14px 18px;margin-bottom:20px;
+  font-size:13px;color:#93c5fd;line-height:1.6
+}
+
+/* ── SERVICES PAGE ── */
+.services-section{padding:60px 32px}
+.services-container{max-width:1200px;margin:0 auto}
+.modal-table{
+  width:100%;border-collapse:collapse;margin-top:24px
+}
+.modal-table th{
+  background:var(--navy3);color:var(--yellow);
+  font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+  padding:14px 18px;text-align:left;border-bottom:1px solid rgba(255,255,255,0.06)
+}
+.modal-table td{
+  padding:14px 18px;border-bottom:1px solid rgba(255,255,255,0.04);
+  color:var(--text);font-size:14px
+}
+.modal-table tr:hover td{background:var(--card)}
+.service-detail-card{
+  background:var(--navy2);border:1px solid rgba(255,255,255,0.06);
+  border-radius:var(--radius-lg);padding:40px;margin-bottom:32px;
+  backdrop-filter:blur(8px)
+}
+.sdc-header{display:flex;align-items:center;gap:20px;margin-bottom:28px}
+.sdc-icon{font-size:52px}
+.sdc-title{font-family:var(--font-display);font-size:32px;font-weight:900;color:var(--text)}
+.sdc-sub{color:var(--muted);font-size:15px;margin-top:4px}
+.features-list{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:24px}
+.features-list li{
+  display:flex;align-items:center;gap:10px;
+  color:var(--text);font-size:14px
+}
+.features-list li::before{content:"✓";color:var(--yellow);font-weight:900;flex-shrink:0}
+.price-badge{
+  display:inline-flex;align-items:baseline;gap:8px;
+  background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.25);
+  padding:10px 20px;border-radius:8px;margin-top:20px
+}
+.price-from{color:var(--muted);font-size:13px}
+.price-val{font-family:var(--font-display);font-size:32px;font-weight:900;color:var(--yellow)}
+
+/* ── TRACKING PAGE ── */
+.tracking-section{padding:60px 32px}
+.tracking-container{max-width:800px;margin:0 auto}
+.tracking-form{
+  background:var(--navy2);border:1px solid rgba(255,255,255,0.06);
+  border-radius:var(--radius-lg);padding:44px 36px;margin-bottom:32px;
+  text-align:center;backdrop-filter:blur(8px)
+}
+.tracking-form h2{
+  font-family:var(--font-display);font-size:36px;font-weight:900;
+  color:var(--text);margin-bottom:10px
+}
+.tracking-form p{color:var(--muted);font-size:15px;margin-bottom:28px}
+.tracking-input-row{display:flex;gap:14px;max-width:520px;margin:0 auto}
+.track-input{
+  flex:1;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);
+  color:var(--text);border-radius:8px;padding:14px 18px;
+  font-size:16px;outline:none;font-family:var(--font-body);letter-spacing:2px;
+  text-transform:uppercase;transition:all 0.2s
+}
+.track-input:focus{border-color:var(--yellow);background:rgba(251,191,36,0.02)}
+.track-input::placeholder{color:#4b5563;letter-spacing:0;text-transform:none}
+.track-btn{
+  background:linear-gradient(135deg, var(--yellow), var(--yellow2));
+  color:var(--navy-bg);border:none;
+  padding:14px 28px;border-radius:8px;font-weight:800;
+  font-size:15px;cursor:pointer;font-family:var(--font-body);
+  white-space:nowrap;transition:all 0.2s;
+  box-shadow:0 4px 12px rgba(251, 191, 36, 0.2)
+}
+.track-btn:hover{background:var(--yellow3);box-shadow:0 6px 18px rgba(251,191,36,0.35)}
+.hint-text{color:#4b5563;font-size:12px;margin-top:14px}
+
+.timeline{display:none}
+.timeline.show{display:block;animation:fadeIn 0.5s ease}
+.tl-header{
+  background:var(--navy2);border:1px solid rgba(255,255,255,0.06);
+  border-radius:var(--radius-lg);padding:28px;margin-bottom:24px;
+  display:flex;gap:24px;align-items:center;flex-wrap:wrap
+}
+.tl-code{font-family:var(--font-display);font-size:24px;font-weight:900;color:var(--yellow)}
+.tl-status-badge{
+  margin-left:auto;
+  padding:8px 18px;border-radius:20px;font-weight:800;font-size:13px;
+  text-transform:uppercase;letter-spacing:0.5px;
+}
+.status-ok{background:rgba(37,211,102,0.1);color:#25D366;border:1px solid rgba(37,211,102,0.25)}
+.status-transit{background:rgba(59,130,246,0.1);color:#60a5fa;border:1px solid rgba(59,130,246,0.25)}
+.status-pending{background:rgba(251,191,36,0.1);color:var(--yellow);border:1px solid rgba(251,191,36,0.25)}
+
+.tl-events{background:var(--navy2);border:1px solid rgba(255,255,255,0.06);border-radius:var(--radius-lg);padding:32px}
+.tl-event{display:flex;gap:20px;padding-bottom:32px;position:relative}
+.tl-event:last-child{padding-bottom:0}
+.tl-event:not(:last-child)::before{
+  content:"";position:absolute;left:21px;top:44px;
+  width:2px;bottom:0;
+  background:linear-gradient(180deg, var(--navy4) 0%, transparent 100%)
+}
+.tl-dot{
+  width:44px;height:44px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;z-index:2;box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+  transition: all 0.3s;
+}
+.tl-dot.active{
+  background:rgba(251,191,36,0.15);border:2px solid var(--yellow);
+  color:var(--yellow);box-shadow: 0 0 15px var(--yellow-glow);
+  animation:pulse 2s ease-in-out infinite
+}
+.tl-dot.done{background:var(--navy3);border:2px solid var(--navy4);color:var(--muted)}
+.tl-dot.transit{background:rgba(59,130,246,0.1);border:2px solid var(--blue);color:var(--blue)}
+.tl-content{flex:1;padding-top:6px}
+.tl-evname{color:var(--text);font-weight:700;font-size:16px;font-family:var(--font-display)}
+.tl-evname.active{color:var(--yellow)}
+.tl-local{color:var(--muted);font-size:13px;margin-top:4px}
+.tl-time{color:#4b5563;font-size:12px;margin-top:4px}
+
+/* ── CONTACT / AGENDAMENTO ── */
+.contact-section{padding:60px 32px}
+.contact-container{max-width:1100px;margin:0 auto}
+.contact-grid{display:grid;grid-template-columns:1fr 1.2fr;gap:40px}
+.contact-info{padding:20px}
+.contact-info h2{font-family:var(--font-display);font-size:40px;font-weight:900;color:var(--text);margin-bottom:16px;line-height:1}
+.contact-info p{color:var(--muted);font-size:16px;line-height:1.7;margin-bottom:36px}
+.contact-items{display:flex;flex-direction:column;gap:20px}
+.ci-item{display:flex;align-items:center;gap:16px}
+.ci-icon{
+  width:48px;height:48px;border-radius:12px;
+  background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.2);
+  display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0
+}
+.ci-label{color:var(--muted);font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.ci-val{color:var(--text);font-size:15px;font-weight:600;margin-top:2px}
+
+.contact-form-panel{
+  background:var(--navy2);border:1px solid rgba(255,255,255,0.06);
+  border-radius:var(--radius-lg);padding:40px;backdrop-filter:blur(8px)
+}
+.contact-form-panel h3{font-family:var(--font-display);font-size:24px;font-weight:800;color:var(--text);margin-bottom:24px}
+.schedule-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.submit-success{
+  display:none;text-align:center;padding:12px;
+  animation:fadeIn 0.4s ease
+}
+.submit-success.show{display:block}
+.submit-success .big-check{font-size:64px;margin-bottom:16px}
+.submit-success h4{font-family:var(--font-display);font-size:28px;font-weight:900;color:var(--yellow);margin-bottom:12px}
+.submit-success p{color:var(--muted);font-size:15px;line-height:1.6}
+
+/* ── FOOTER ── */
+footer{
+  background:#020617;border-top:1px solid rgba(255,255,255,0.05);
+  padding:44px 32px;position:relative;z-index:2
+}
+.footer-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.footer-logo{font-family:var(--font-display);font-size:24px;font-weight:900;color:var(--yellow)}
+.footer-links{display:flex;gap:28px}
+.footer-links a{color:var(--muted);font-size:14px;font-weight:500;cursor:pointer;transition:color 0.2s}
+.footer-links a:hover{color:var(--yellow)}
+.footer-copy{color:#4b5563;font-size:13px}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:28px;right:28px;z-index:999;
+  background:var(--navy3);border:1px solid var(--yellow);
+  color:var(--text);padding:16px 24px;border-radius:10px;
+  font-size:14px;font-weight:600;max-width:320px;
+  transform:translateY(80px);opacity:0;
+  transition:all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  pointer-events:none;box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+.toast.show{transform:none;opacity:1}
+
+/* responsive tweaks */
+@media(max-width:900px){
+  nav{padding:0 24px}
+  .menu-btn{display:block}
+  .nav-links{
+    position:fixed;top:0;right:-100%;width:280px;height:100vh;
+    background:rgba(3, 7, 18, 0.98);backdrop-filter:blur(24px);
+    flex-direction:column;align-items:flex-start;
+    padding:100px 32px 32px 32px;gap:16px;
+    transition:right 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    border-left:1px solid rgba(255,255,255,0.06);z-index:205
+  }
+  .nav-links.open{right:0}
+  .nav-link{width:100%;padding:12px 16px;font-size:16px}
+  .nav-link.active::after{
+    left:0;right:auto;width:4px;height:100%;bottom:0;top:0
+  }
+  .nav-cta{width:100%;margin-left:0;margin-top:16px;text-align:center}
+  
+  .hero{padding:48px 24px}
+  .hero-split{grid-template-columns:1fr;gap:48px}
+  
+  .calc-grid{grid-template-columns:1fr;gap:36px}
+  .modality-cards{grid-template-columns:1fr}
+  .services-grid{grid-template-columns:1fr}
+  .contact-grid{grid-template-columns:1fr}
+  .stats-inner{grid-template-columns:repeat(2,1fr);gap:28px}
+  .steps-grid{grid-template-columns:repeat(2,1fr);gap:36px}
+  .steps-grid::before{display:none}
+  
+  .footer-inner{flex-direction:column;text-align:center;gap:24px}
+  .footer-links{justify-content:center;flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+
+<div class="glow-blob blob-1"></div>
+<div class="glow-blob blob-2"></div>
+<div class="glow-blob blob-3"></div>
+
+<!-- HEADER / NAV -->
+<nav>
+  <div class="nav-inner">
+    <div class="logo" onclick="showPage('home')">🚀 VELOX <span>entregas</span></div>
+    <button class="menu-btn" id="menu-btn" onclick="toggleMenu()">
+      <span class="bar"></span>
+      <span class="bar"></span>
+      <span class="bar"></span>
+    </button>
+    <div class="nav-links" id="nav-links">
+      <div class="nav-link" onclick="showPage('home')" id="nav-home">Home</div>
+      <div class="nav-link" onclick="showPage('calc')" id="nav-calc">Calculadora</div>
+      <div class="nav-link" onclick="showPage('services')" id="nav-services">Serviços</div>
+      <div class="nav-link" onclick="showPage('tracking')" id="nav-tracking">Rastreamento</div>
+      <div class="nav-link" onclick="showPage('contact')" id="nav-contact">Contato</div>
+      <button class="nav-cta" onclick="showPage('calc')">Calcular Frete</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ══════════════════════ HOME ══════════════════════ -->
+<section id="page-home" class="active">
+
+  <div class="hero">
+    <div class="hero-grid"></div>
+    <div class="hero-inner">
+      <div class="hero-split">
+        <div class="hero-left fade-up">
+          <div class="hero-tag">⚡ Líder em entregas rápidas</div>
+          <h1>ENTREGAMOS<br>NA <em>VELOCIDADE</em><br>QUE VOCÊ PRECISA</h1>
+          <p class="hero-sub">Motoboy, utilitário ou van — calcule o frete instantaneamente e solicite a coleta em segundos. Cobertura total na região metropolitana.</p>
+          <div class="hero-actions">
+            <button class="btn-primary" onclick="showPage('calc')">🧮 Calcular Frete Agora</button>
+            <button class="btn-secondary" onclick="showPage('services')">Ver Serviços</button>
+          </div>
+        </div>
+        
+        <div class="hero-right">
+          <!-- Monitor Dashboard Mockup -->
+          <div class="hero-dashboard fade-up" style="animation-delay:0.2s">
+            <div class="dash-glow"></div>
+            <div class="dash-header">
+              <div class="dash-dot-live"></div>
+              <span class="dash-title">MONITORAMENTO VELOX LIVE</span>
+              <span class="dash-badge">Coleta Ativa</span>
+            </div>
+            <div class="dash-body">
+              <div class="dash-stats">
+                <div class="ds-item">
+                  <div class="ds-val">32 km/h</div>
+                  <div class="ds-lbl">Velocidade</div>
+                </div>
+                <div class="ds-item">
+                  <div class="ds-val" id="hero-live-dist">12.4 km</div>
+                  <div class="ds-lbl">Distância</div>
+                </div>
+                <div class="ds-item">
+                  <div class="ds-val text-yellow" id="hero-live-eta">ETA 18 min</div>
+                  <div class="ds-lbl">Previsão</div>
+                </div>
+              </div>
+              
+              <div class="mini-map-container">
+                <div class="radar-scanner"></div>
+                <svg class="mini-map-svg" viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+                  <g stroke="rgba(255, 255, 255, 0.05)" stroke-width="1">
+                    <line x1="0" y1="45" x2="320" y2="45" />
+                    <line x1="0" y1="90" x2="320" y2="90" />
+                    <line x1="0" y1="135" x2="320" y2="135" />
+                    <line x1="80" y1="0" x2="80" y2="180" />
+                    <line x1="160" y1="0" x2="160" y2="180" />
+                    <line x1="240" y1="0" x2="240" y2="180" />
+                  </g>
+                  <path d="M 40,140 Q 160,20 280,100" fill="none" stroke="rgba(251, 191, 36, 0.12)" stroke-width="4" stroke-linecap="round" />
+                  <path d="M 40,140 Q 160,20 280,100" fill="none" stroke="var(--yellow)" stroke-width="2" stroke-linecap="round" stroke-dasharray="10 5" />
+                  <circle r="6" fill="#fbbf24">
+                    <animateMotion dur="6s" repeatCount="indefinite" path="M 40,140 Q 160,20 280,100" />
+                  </circle>
+                  <circle cx="40" cy="140" r="4" fill="var(--blue)" />
+                  <circle cx="280" cy="100" r="5" fill="var(--yellow)">
+                    <animate attributeName="r" values="5;8;5" dur="2s" repeatCount="indefinite" />
+                  </circle>
+                </svg>
+                <div class="radar-coords">ROT: GRU ➔ SP-CENTRO</div>
+              </div>
+              
+              <div class="dash-route-card">
+                <div class="drc-node">
+                  <span class="drc-icon bg-blue">●</span>
+                  <span class="drc-text">Terminal Carga GRU, Guarulhos</span>
+                </div>
+                <div class="drc-line"></div>
+                <div class="drc-node">
+                  <span class="drc-icon bg-yellow">●</span>
+                  <span class="drc-text">Av. Paulista, 1000 - Bela Vista</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stats-inner">
+      <div class="stat-item fade-up" style="animation-delay:0.1s">
+        <div class="stat-num">8400+</div>
+        <div class="stat-label">Entregas realizadas</div>
+      </div>
+      <div class="stat-item fade-up" style="animation-delay:0.2s">
+        <div class="stat-num">98.7%</div>
+        <div class="stat-label">Taxa de pontualidade</div>
+      </div>
+      <div class="stat-item fade-up" style="animation-delay:0.3s">
+        <div class="stat-num">3 cidades</div>
+        <div class="stat-label">Área de cobertura</div>
+      </div>
+      <div class="stat-item fade-up" style="animation-delay:0.4s">
+        <div class="stat-num">4.9 ★</div>
+        <div class="stat-label">Avaliação média</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="services-preview">
+    <div class="section-header">
+      <div class="section-label">O que oferecemos</div>
+      <div class="section-title">Modalidades de Entrega</div>
+      <div class="section-sub">Escolha a opção certa para cada necessidade</div>
+    </div>
+    <div class="services-grid">
+      <div class="service-card fade-up" style="animation-delay:0.1s" onclick="showPage('calc')">
+        <span class="service-icon">🛵</span>
+        <div class="service-name">Motoboy</div>
+        <div class="service-desc">Ideal para documentos, pequenas encomendas e entregas expressas. Agilidade máxima no trânsito urbano.</div>
+        <div class="service-tags">
+          <span class="service-tag">Até 30kg</span>
+          <span class="service-tag">Até 60×40×40cm</span>
+          <span class="service-tag">Hoje mesmo</span>
+        </div>
+      </div>
+      <div class="service-card fade-up" style="animation-delay:0.2s" onclick="showPage('calc')">
+        <span class="service-icon">🚐</span>
+        <div class="service-name">Utilitário</div>
+        <div class="service-desc">Perfeito para volumes médios, caixas múltiplas e cargas que precisam de mais espaço e proteção.</div>
+        <div class="service-tags">
+          <span class="service-tag">Até 500kg</span>
+          <span class="service-tag">Porta a porta</span>
+          <span class="service-tag">Rastreado</span>
+        </div>
+      </div>
+      <div class="service-card fade-up" style="animation-delay:0.3s" onclick="showPage('calc')">
+        <span class="service-icon">🚚</span>
+        <div class="service-name">Van / Baú</div>
+        <div class="service-desc">Para cargas grandes, mudanças parciais e transporte de equipamentos com total segurança.</div>
+        <div class="service-tags">
+          <span class="service-tag">Até 2.000kg</span>
+          <span class="service-tag">Seguro incluso</span>
+          <span class="service-tag">NF emitida</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="how-section">
+    <div class="section-header">
+      <div class="section-label">Como funciona</div>
+      <div class="section-title">Simples como deve ser</div>
+    </div>
+    <div class="steps-grid">
+      <div class="step">
+        <div class="step-num">01</div>
+        <div class="step-title">Informe os dados</div>
+        <div class="step-desc">Origem, destino, peso e dimensões da sua carga</div>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <div class="step-title">Veja o orçamento</div>
+        <div class="step-desc">Cotação instantânea com preço e prazo por modalidade</div>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <div class="step-title">Escolha a opção</div>
+        <div class="step-desc">Selecione motoboy, utilitário ou van conforme necessidade</div>
+      </div>
+      <div class="step">
+        <div class="step-num">04</div>
+        <div class="step-title">Solicite via WhatsApp</div>
+        <div class="step-desc">Mensagem pré-preenchida ou agendamento local imediato</div>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ══════════════════════ CALCULADORA ══════════════════════ -->
+<section id="page-calc">
+<div class="calc-section">
+<div class="calc-container">
+  <div class="section-header" style="text-align:left;margin-bottom:32px">
+    <div class="section-label">Orçamento instantâneo</div>
+    <div class="section-title" style="font-size:36px">Calculadora de Frete</div>
+  </div>
+  <div class="calc-grid">
+
+    <!-- FORM -->
+    <div class="calc-form-panel">
+      <h2>Calcular Rota</h2>
+      <p class="sub">Preencha os dados para receber o orçamento imediatamente</p>
+
+      <div class="form-group">
+        <label class="form-label">📍 Endereço de Origem</label>
+        <input class="form-input" id="inp-origem" placeholder="Ex: Av. Paulista, 1000 ou CEP" autocomplete="off" oninput="showSuggestions(this, 'origem-suggestions')" />
+        <div class="suggestions-box" id="origem-suggestions"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">🏁 Endereço de Destino</label>
+        <input class="form-input" id="inp-destino" placeholder="Ex: Gonzaga, Santos ou CEP" autocomplete="off" oninput="showSuggestions(this, 'destino-suggestions')" />
+        <div class="suggestions-box" id="destino-suggestions"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">⚖️ Peso real (kg)</label>
+        <div class="dim-wrap">
+          <input class="form-input" id="inp-peso" type="number" min="0.1" step="0.1" placeholder="Ex: 5.5" />
+          <span class="dim-unit">kg</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">📦 Dimensões da embalagem</label>
+        <div class="dims-row">
+          <div class="dim-wrap">
+            <input class="form-input" id="inp-comp" type="number" min="1" placeholder="Comp." />
+            <span class="dim-unit">cm</span>
+          </div>
+          <div class="dim-wrap">
+            <input class="form-input" id="inp-larg" type="number" min="1" placeholder="Larg." />
+            <span class="dim-unit">cm</span>
+          </div>
+          <div class="dim-wrap">
+            <input class="form-input" id="inp-alt" type="number" min="1" placeholder="Alt." />
+            <span class="dim-unit">cm</span>
+          </div>
+        </div>
+      </div>
+      <button class="calc-btn" id="calc-btn" onclick="calcular()">
+        <span class="btn-txt">🧮 Calcular Frete</span>
+        <div class="spinner"></div>
+      </button>
+      <div style="margin-top:14px;font-size:11px;color:#4b5563;text-align:center">
+        Cálculo geocodificado de distância real baseado na malha viária
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="calc-results" id="calc-results">
+
+      <!-- Route info -->
+      <div class="route-info" id="route-info">
+        <div class="route-point">
+          <div class="rp-label">Origem</div>
+          <div class="rp-addr" id="r-origem">—</div>
+        </div>
+        <div class="route-arrow">→</div>
+        <div class="route-point">
+          <div class="rp-label">Destino</div>
+          <div class="rp-addr" id="r-destino">—</div>
+        </div>
+        <div class="route-meta">
+          <div class="rm-item">
+            <div class="rm-val" id="r-dist">—</div>
+            <div class="rm-lbl">Distância</div>
+          </div>
+          <div class="rm-item">
+            <div class="rm-val" id="r-tempo">—</div>
+            <div class="rm-lbl">Duração</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mapa SVG animado -->
+      <div class="map-container" id="map-container">
+        <div class="map-placeholder" id="map-placeholder">
+          <div style="font-size:48px">🗺️</div>
+          <div style="color:var(--muted);font-size:14px">O mapa aparecerá após o cálculo</div>
+        </div>
+        <svg class="map-svg" id="map-svg" style="display:none" viewBox="0 0 700 320" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+
+      <!-- Cubagem info -->
+      <div class="cubagem-info" id="cubagem-info" style="display:none">
+        📐 <strong>Peso cubado:</strong> <span id="r-cubado">—</span> kg &nbsp;|&nbsp;
+        <strong>Peso taxado:</strong> <span id="r-taxado">—</span> kg &nbsp;|&nbsp;
+        <em>Fórmula: (C × L × A) / 6.000</em>
+      </div>
+
+      <!-- Modality cards -->
+      <div class="modality-cards" id="modality-cards">
+        <div class="mod-card" id="mod-motoboy" onclick="selectMod('motoboy')">
+          <span class="mod-icon">🛵</span>
+          <div class="mod-name">Motoboy</div>
+          <div class="mod-desc">Entrega expressa urbana. Ideal para pequenos volumes.</div>
+          <div class="mod-price">R$ <span id="p-motoboy">—</span> <span>/ entrega</span></div>
+          <div class="mod-prazo" id="prazo-motoboy">—</div>
+        </div>
+        <div class="mod-card" id="mod-utilitario" onclick="selectMod('utilitario')">
+          <span class="mod-icon">🚐</span>
+          <div class="mod-name">Utilitário</div>
+          <div class="mod-desc">Volumes médios com mais proteção e espaço.</div>
+          <div class="mod-price">R$ <span id="p-utilitario">—</span> <span>/ entrega</span></div>
+          <div class="mod-prazo" id="prazo-utilitario">—</div>
+        </div>
+        <div class="mod-card" id="mod-van" onclick="selectMod('van')">
+          <span class="mod-icon">🚚</span>
+          <div class="mod-name">Van / Baú</div>
+          <div class="mod-desc">Cargas grandes ou múltiplos volumes.</div>
+          <div class="mod-price">R$ <span id="p-van">—</span> <span>/ entrega</span></div>
+          <div class="mod-prazo" id="prazo-van">—</div>
+        </div>
+      </div>
+
+      <div class="calc-actions-row">
+        <button class="whatsapp-btn" id="wa-btn" onclick="solicitarWhatsApp()" disabled>
+          💬 Solicitar via WhatsApp
+        </button>
+        <button class="site-sched-btn" id="sched-btn" onclick="agendarNoSite()" disabled>
+          📋 Agendar pelo Site
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+</section>
+
+<!-- ══════════════════════ SERVICES ══════════════════════ -->
+<section id="page-services">
+<div class="services-section">
+<div class="services-container">
+  <div class="section-header" style="text-align:left;margin-bottom:40px">
+    <div class="section-label">Conheça nossas soluções</div>
+    <div class="section-title" style="font-size:36px">Serviços e Tabela de Preços</div>
+    <div class="section-sub">Transparência total nos valores — preço por km + taxa base + peso taxado</div>
+  </div>
+
+  <div class="service-detail-card">
+    <div class="sdc-header">
+      <span class="sdc-icon">🛵</span>
+      <div>
+        <div class="sdc-title">Motoboy Expresso</div>
+        <div class="sdc-sub">Para entregas urgentes de pequeno porte em até 30kg</div>
+      </div>
+    </div>
+    <ul class="features-list">
+      <li>Documentos e envelopes</li><li>Pequenas encomendas</li>
+      <li>Medicamentos e exames</li><li>Chaves e itens de valor</li>
+      <li>E-commerce até 30kg</li><li>Coleta no mesmo dia</li>
+      <li>Rastreamento em tempo real</li><li>Comprovante de entrega</li>
+    </ul>
+    <div class="price-badge">
+      <span class="price-from">A partir de</span>
+      <span class="price-val">R$ 12,00</span>
+    </div>
+    <table class="modal-table" style="margin-top:20px">
+      <thead><tr><th>Distância</th><th>Até 5kg</th><th>5–15kg</th><th>15–30kg</th><th>Prazo</th></tr></thead>
+      <tbody>
+        <tr><td>Até 5 km</td><td>R$ 12,00</td><td>R$ 15,00</td><td>R$ 22,00</td><td>1–2h</td></tr>
+        <tr><td>5–15 km</td><td>R$ 18,00</td><td>R$ 23,00</td><td>R$ 35,00</td><td>2–3h</td></tr>
+        <tr><td>15–30 km</td><td>R$ 28,00</td><td>R$ 36,00</td><td>R$ 52,00</td><td>3–4h</td></tr>
+        <tr><td>30–60 km</td><td>R$ 45,00</td><td>R$ 58,00</td><td>R$ 80,00</td><td>No dia</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="service-detail-card">
+    <div class="sdc-header">
+      <span class="sdc-icon">🚐</span>
+      <div>
+        <div class="sdc-title">Utilitário / Kombi</div>
+        <div class="sdc-sub">Volumes médios com até 500kg e cargas sensíveis</div>
+      </div>
+    </div>
+    <ul class="features-list">
+      <li>Múltiplas caixas</li><li>Equipamentos eletrônicos</li>
+      <li>Móveis pequenos</li><li>Materiais de escritório</li>
+      <li>Entregas agendadas</li><li>Nota fiscal emitida</li>
+      <li>Seguro de carga</li><li>Ajudante incluso</li>
+    </ul>
+    <div class="price-badge">
+      <span class="price-from">A partir de</span>
+      <span class="price-val">R$ 45,00</span>
+    </div>
+    <table class="modal-table" style="margin-top:20px">
+      <thead><tr><th>Distância</th><th>Até 100kg</th><th>100–300kg</th><th>300–500kg</th><th>Prazo</th></tr></thead>
+      <tbody>
+        <tr><td>Até 10 km</td><td>R$ 45,00</td><td>R$ 65,00</td><td>R$ 90,00</td><td>2–4h</td></tr>
+        <tr><td>10–30 km</td><td>R$ 70,00</td><td>R$ 95,00</td><td>R$ 130,00</td><td>No dia</td></tr>
+        <tr><td>30–60 km</td><td>R$ 100,00</td><td>R$ 140,00</td><td>R$ 190,00</td><td>No dia</td></tr>
+        <tr><td>60–120 km</td><td>R$ 160,00</td><td>R$ 220,00</td><td>R$ 290,00</td><td>1 dia útil</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="service-detail-card">
+    <div class="sdc-header">
+      <span class="sdc-icon">🚚</span>
+      <div>
+        <div class="sdc-title">Van Baú / Caminhonete</div>
+        <div class="sdc-sub">Cargas volumosas, mudanças parciais e até 2.000kg</div>
+      </div>
+    </div>
+    <ul class="features-list">
+      <li>Mudanças residenciais parciais</li><li>Carga de pallets</li>
+      <li>Equipamentos industriais</li><li>Eventos e feiras</li>
+      <li>Dois ajudantes inclusos</li><li>Proteção com mantas</li>
+      <li>Seguro de até R$ 50.000</li><li>NF-e emitida</li>
+    </ul>
+    <div class="price-badge">
+      <span class="price-from">A partir de</span>
+      <span class="price-val">R$ 150,00</span>
+    </div>
+    <table class="modal-table" style="margin-top:20px">
+      <thead><tr><th>Distância</th><th>Até 500kg</th><th>500–1.000kg</th><th>1.000–2.000kg</th><th>Prazo</th></tr></thead>
+      <tbody>
+        <tr><td>Até 20 km</td><td>R$ 150,00</td><td>R$ 200,00</td><td>R$ 280,00</td><td>No dia</td></tr>
+        <tr><td>20–50 km</td><td>R$ 220,00</td><td>R$ 300,00</td><td>R$ 400,00</td><td>No dia</td></tr>
+        <tr><td>50–100 km</td><td>R$ 350,00</td><td>R$ 480,00</td><td>R$ 620,00</td><td>1 dia útil</td></tr>
+        <tr><td>100–200 km</td><td>R$ 550,00</td><td>R$ 750,00</td><td>R$ 980,00</td><td>1–2 dias úteis</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+</div>
+</section>
+
+<!-- ══════════════════════ TRACKING ══════════════════════ -->
+<section id="page-tracking">
+<div class="tracking-section">
+<div class="tracking-container">
+
+  <div class="tracking-form">
+    <h2>Rastreie seu Pedido</h2>
+    <p>Digite o código de rastreamento recebido no e-mail ou WhatsApp de confirmação</p>
+    <div class="tracking-input-row">
+      <input class="track-input" id="track-code" placeholder="Ex: VLX-2026-00123" oninput="this.value=this.value.toUpperCase()" onkeydown="if(event.key==='Enter')rastrear()" />
+      <button class="track-btn" onclick="rastrear()">Rastrear</button>
+    </div>
+    <div class="hint-text">Tente: VLX-2026-00001 &nbsp;|&nbsp; VLX-2026-00002 &nbsp;|&nbsp; VLX-2026-00003</div>
+  </div>
+
+  <div class="timeline" id="timeline">
+    <div class="tl-header">
+      <div>
+        <div style="color:var(--muted);font-size:11px;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px">Código</div>
+        <div class="tl-code" id="tl-code">—</div>
+      </div>
+      <div>
+        <div style="color:var(--muted);font-size:11px;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px">Modalidade</div>
+        <div style="color:var(--text);font-weight:600;font-size:15px" id="tl-mod">—</div>
+      </div>
+      <div>
+        <div style="color:var(--muted);font-size:11px;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px">Destinatário</div>
+        <div style="color:var(--text);font-weight:600;font-size:15px" id="tl-dest">—</div>
+      </div>
+      <div class="tl-status-badge" id="tl-badge">—</div>
+    </div>
+
+    <div class="tl-events" id="tl-events"></div>
+  </div>
+
+</div>
+</div>
+</section>
+
+<!-- ══════════════════════ CONTACT ══════════════════════ -->
+<section id="page-contact">
+<div class="contact-section">
+<div class="contact-container">
+
+  <div class="section-header" style="text-align:left;margin-bottom:40px">
+    <div class="section-label">Fale conosco</div>
+    <div class="section-title" style="font-size:36px">Solicitar Coleta</div>
+  </div>
+
+  <div class="contact-grid">
+    <div class="contact-info">
+      <h2>Estamos prontos<br>para servir você</h2>
+      <p>Nossa equipe opera de segunda a sábado, das 7h às 20h. Emergências e entregas urgentes são atendidas via WhatsApp 24h.</p>
+      <div class="contact-items">
+        <div class="ci-item">
+          <div class="ci-icon">📱</div>
+          <div>
+            <div class="ci-label">WhatsApp</div>
+            <div class="ci-val">(11) 99999-1234</div>
+          </div>
+        </div>
+        <div class="ci-item">
+          <div class="ci-icon">📧</div>
+          <div>
+            <div class="ci-label">E-mail</div>
+            <div class="ci-val">contato@veloxentregas.com.br</div>
+          </div>
+        </div>
+        <div class="ci-item">
+          <div class="ci-icon">📍</div>
+          <div>
+            <div class="ci-label">Área de atendimento</div>
+            <div class="ci-val">São Paulo · ABC · Guarulhos</div>
+          </div>
+        </div>
+        <div class="ci-item">
+          <div class="ci-icon">🕐</div>
+          <div>
+            <div class="ci-label">Horário de funcionamento</div>
+            <div class="ci-val">Seg–Sáb, 07h às 20h</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="contact-form-panel">
+      <h3>Agendar Coleta</h3>
+      <div id="contact-form-fields">
+        <div class="form-group">
+          <label class="form-label">Nome / Empresa</label>
+          <input class="form-input" id="cf-nome" placeholder="Seu nome ou razão social" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">WhatsApp</label>
+          <input class="form-input" id="cf-tel" placeholder="(11) 99999-0000" />
+        </div>
+        <div class="schedule-row">
+          <div class="form-group">
+            <label class="form-label">Data desejada</label>
+            <input class="form-input" id="cf-data" type="date" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Período</label>
+            <select class="form-select" id="cf-periodo">
+              <option value="">Selecione</option>
+              <option>Manhã (7h–12h)</option>
+              <option>Tarde (12h–18h)</option>
+              <option>Noite (18h–20h)</option>
+              <option>Urgente</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Endereço de coleta</label>
+          <input class="form-input" id="cf-col" placeholder="Rua, número, bairro, cidade" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Endereço de entrega</label>
+          <input class="form-input" id="cf-ent" placeholder="Rua, número, bairro, cidade" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Observações</label>
+          <textarea class="form-textarea" id="cf-obs" placeholder="Tipo de carga, fragilidade, instruções especiais..."></textarea>
+        </div>
+        <button class="btn-primary" style="width:100%;justify-content:center" onclick="enviarContato()">
+          📋 Solicitar Coleta
+        </button>
+      </div>
+      
+      <div class="submit-success" id="submit-success">
+        <!-- Will be filled dynamically by JS with dynamic shipment tracking code -->
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">🚀 VELOX</div>
+    <div class="footer-links">
+      <a onclick="showPage('home')">Home</a>
+      <a onclick="showPage('calc')">Calculadora</a>
+      <a onclick="showPage('services')">Serviços</a>
+      <a onclick="showPage('tracking')">Rastreamento</a>
+      <a onclick="showPage('contact')">Contato</a>
+    </div>
+    <div class="footer-copy">© 2026 VeloX Entregas · Todos os direitos reservados</div>
+  </div>
+</footer>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── ADDRESS AUTOCOMPLETE SUGGESTIONS DATA ────────────────────────────────────
+const ADDRESS_SUGGESTIONS = [
+  'Avenida Paulista, 1000 - Bela Vista, São Paulo - SP',
+  'Av. Brigadeiro Faria Lima, 3477 - Itaim Bibi, São Paulo - SP',
+  'Aeroporto Internacional de Guarulhos (GRU) - Rod. Hélio Smidt, Guarulhos - SP',
+  'Aeroporto de Congonhas - Av. Washington Luís, São Paulo - SP',
+  'Rua das Flores, 123 - Centro, Santo André - SP',
+  'Av. Dom Pedro II, 1500 - Jardim, Santo André - SP',
+  'Av. Francisco Glicério, 1200 - Centro, Campinas - SP',
+  'Rua do Comércio, 88 - Centro, Santos - SP',
+  'Av. Ana Costa, 400 - Gonzaga, Santos - SP',
+  'Praça da Sé, s/n - Centro Histórico, São Paulo - SP',
+  'Rua Augusta, 200 - Consolação, São Paulo - SP',
+  'Marginal Pinheiros, 4500 - Pinheiros, São Paulo - SP',
+  'Av. das Nações Unidas, 12901 - Brooklin, São Paulo - SP'
+];
+
+// ── LOCAL STORAGE SHIPMENTS DATABASE SIMULATOR ─────────────────────────────────
+function getShipments() {
+  const local = localStorage.getItem('velox_shipments');
+  if (!local) return {};
+  try {
+    return JSON.parse(local);
+  } catch (e) {
+    return {};
+  }
+}
+function saveShipment(code, shipment) {
+  const shipments = getShipments();
+  shipments[code] = shipment;
+  localStorage.setItem('velox_shipments', JSON.stringify(shipments));
+}
+
+// ── NAVIGATION & MENU ────────────────────────────────────────────────────────
+function showPage(id) {
+  document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+  const navEl = document.getElementById('nav-' + id);
+  if (navEl) navEl.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+document.getElementById('nav-home').classList.add('active');
+
+function toggleMenu() {
+  const btn = document.getElementById('menu-btn');
+  const links = document.getElementById('nav-links');
+  btn.classList.toggle('open');
+  links.classList.toggle('open');
+}
+
+// Close mobile navigation drawer on link click
+document.querySelectorAll('.nav-link').forEach(l => {
+  l.addEventListener('click', () => {
+    document.getElementById('menu-btn').classList.remove('open');
+    document.getElementById('nav-links').classList.remove('open');
+  });
+});
+
+// ── TOAST ────────────────────────────────────────────────────────────────────
+function showToast(msg, duration = 3000) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), duration);
+}
+
+// ── AUTOCOMPLETE DROPDOWNS ───────────────────────────────────────────────────
+function showSuggestions(inputEl, boxId) {
+  const query = inputEl.value.trim().toLowerCase();
+  const box = document.getElementById(boxId);
+  
+  if (!query) {
+    box.style.display = 'none';
+    return;
+  }
+  
+  const matches = ADDRESS_SUGGESTIONS.filter(item => item.toLowerCase().includes(query));
+  
+  if (matches.length === 0) {
+    box.style.display = 'none';
+    return;
+  }
+  
+  box.innerHTML = matches.map(item => `
+    <div class="suggestion-item" onclick="selectSuggestion('${boxId}', '${inputEl.id}', '${item.replace(/'/g, "\\'")}')">
+      📍 ${item}
+    </div>
+  `).join('');
+  box.style.display = 'block';
+}
+
+function selectSuggestion(boxId, inputId, value) {
+  document.getElementById(inputId).value = value;
+  document.getElementById(boxId).style.display = 'none';
+}
+
+// Close suggestion box when clicking outside
+document.addEventListener('click', e => {
+  if (!e.target.closest('.form-group')) {
+    document.querySelectorAll('.suggestions-box').forEach(box => box.style.display = 'none');
+  }
+});
+
+// ── DYNAMIC COUNT-UP ANIMATION ───────────────────────────────────────────────
+function animateCounters() {
+  const counters = document.querySelectorAll('.stat-num');
+  counters.forEach(counter => {
+    const text = counter.textContent;
+    const isPercent = text.includes('%');
+    const isPlus = text.includes('+');
+    const isStar = text.includes('★');
+    const isCidades = text.includes('cidades');
+    
+    let target = 0;
+    let suffix = '';
+    
+    if (isPercent) {
+      target = parseFloat(text.replace('%', ''));
+      suffix = '%';
+    } else if (isPlus) {
+      target = parseInt(text.replace('+', '').replace('.', ''));
+      suffix = '+';
+    } else if (isStar) {
+      target = parseFloat(text.replace('★', ''));
+      suffix = ' ★';
+    } else if (isCidades) {
+      target = parseInt(text.replace(' cidades', ''));
+      suffix = ' cidades';
+    } else {
+      target = parseFloat(text);
+    }
+    
+    let count = 0;
+    const duration = 1600; // ms
+    const startTime = performance.now();
+    
+    function update(now) {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      
+      // easeOutQuad curve
+      const val = progress * (2 - progress) * target;
+      
+      if (isPlus) {
+        counter.textContent = Math.floor(val).toLocaleString('pt-BR') + suffix;
+      } else if (isPercent || isStar) {
+        counter.textContent = val.toFixed(1).replace('.', ',') + suffix;
+      } else {
+        counter.textContent = Math.floor(val) + suffix;
+      }
+      
+      if (progress < 1) {
+        requestAnimationFrame(update);
+      } else {
+        counter.textContent = text;
+      }
+    }
+    requestAnimationFrame(update);
+  });
+}
+
+// ── HERO TRACKER SIMULATOR LOOP ──────────────────────────────────────────────
+function startHeroDashboardSimulation() {
+  const distEl = document.getElementById('hero-live-dist');
+  const etaEl = document.getElementById('hero-live-eta');
+  let distance = 12.4;
+  let eta = 18;
+  
+  setInterval(() => {
+    if (distance > 0.3) {
+      distance -= 0.1;
+      eta = Math.max(1, Math.round(distance * 1.4));
+      distEl.textContent = distance.toFixed(1) + ' km';
+      etaEl.textContent = `ETA ${eta} min`;
+    } else {
+      distance = 12.4;
+      eta = 18;
+      distEl.textContent = '12.4 km';
+      etaEl.textContent = 'ETA 18 min';
+    }
+  }, 3000);
+}
+
+// Run counter up when loaded
+window.addEventListener('DOMContentLoaded', () => {
+  animateCounters();
+  startHeroDashboardSimulation();
+});
+
+// ── STATE ────────────────────────────────────────────────────────────────────
+let calcState = { origem: '', destino: '', distKm: 0, peso: 0, cubado: 0, taxado: 0, mod: null };
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// Stable coordinate generator based on string hashing (SP state area)
+async function geocodeAddress(addr) {
+  await sleep(400 + Math.random() * 200);
+  const lower = addr.toLowerCase().trim();
+  
+  // Real coordinates for main nodes
+  const locations = {
+    'paulista': { lat: -23.5614, lng: -46.6558, city: 'Avenida Paulista, São Paulo - SP' },
+    'faria lima': { lat: -23.5786, lng: -46.6896, city: 'Av. Brigadeiro Faria Lima, São Paulo - SP' },
+    'guarulhos': { lat: -23.4356, lng: -46.4731, city: 'Aeroporto Internacional, Guarulhos - SP' },
+    'congonhas': { lat: -23.6261, lng: -46.6564, city: 'Aeroporto de Congonhas, São Paulo - SP' },
+    'santos': { lat: -23.9608, lng: -46.3339, city: 'Gonzaga, Santos - SP' },
+    'campinas': { lat: -22.9056, lng: -47.0608, city: 'Centro, Campinas - SP' },
+    'santo andré': { lat: -23.6574, lng: -46.5317, city: 'Santo André - SP' },
+    'abc': { lat: -23.6574, lng: -46.5317, city: 'Grande ABC, SP' },
+    'sé': { lat: -23.5505, lng: -46.6333, city: 'Praça da Sé, São Paulo - SP' },
+    'augusta': { lat: -23.5516, lng: -46.6586, city: 'Rua Augusta, São Paulo - SP' }
+  };
+  
+  for (const [key, val] of Object.entries(locations)) {
+    if (lower.includes(key)) return val;
+  }
+  
+  // Stable hashing geocoding fallback
+  let hash = 0;
+  for (let i = 0; i < lower.length; i++) {
+    hash = lower.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  
+  const seedLat = Math.abs((hash * 12345) % 1000) / 1000;
+  const seedLng = Math.abs((hash * 67890) % 1000) / 1000;
+  
+  const lat = -23.45 - seedLat * 0.25;
+  const lng = -46.40 - seedLng * 0.35;
+  
+  const parts = addr.split(',');
+  const city = parts[parts.length - 1]?.trim() || addr;
+  return { lat, lng, city: addr };
+}
+
+// Geodetic Distance Matrix calculation (deterministic and stable)
+async function getDistanceMatrix(origCoord, destCoord) {
+  await sleep(400);
+  const R = 6371; // Earth radius in km
+  const dLat = (destCoord.lat - origCoord.lat) * Math.PI / 180;
+  const dLng = (destCoord.lng - origCoord.lng) * Math.PI / 180;
+  const a = Math.sin(dLat/2)**2 + Math.cos(origCoord.lat * Math.PI/180) * Math.cos(destCoord.lat * Math.PI/180) * Math.sin(dLng/2)**2;
+  const straight = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+  
+  // Stable route factor
+  const coordSum = Math.abs(origCoord.lat + origCoord.lng + destCoord.lat + destCoord.lng);
+  const roadFactor = 1.25 + (coordSum % 0.15); // Stable road factor between 1.25 and 1.4
+  
+  const km = +(straight * roadFactor).toFixed(1);
+  const avgSpeed = 32; // km/h urban routing
+  const mins = Math.round(km / avgSpeed * 60);
+  const h = Math.floor(mins / 60), m = mins % 60;
+  const duration = h > 0 ? `${h}h ${m}min` : `${mins} min`;
+  
+  return { km, duration, origCoord, destCoord };
+}
+
+// ── PRICING ENGINE ───────────────────────────────────────────────────────────
+function calcPrices(km, taxado) {
+  const motoboy = {
+    base: 12, kmRate: 1.8, weightFactor: 0.3,
+    maxKg: 30, maxCubado: 80
+  };
+  const utilitario = {
+    base: 45, kmRate: 2.8, weightFactor: 0.1,
+    maxKg: 500, maxCubado: 1000
+  };
+  const van = {
+    base: 150, kmRate: 4.5, weightFactor: 0.06,
+    maxKg: 2000, maxCubado: 5000
+  };
+
+  function price(cfg) {
+    return +(cfg.base + km * cfg.kmRate + taxado * cfg.weightFactor).toFixed(2);
+  }
+  function prazo(km, tipo) {
+    if (tipo === 'motoboy') {
+      if (km <= 5) return '⚡ Entrega em 1–2 horas';
+      if (km <= 15) return '⚡ Entrega em 2–3 horas';
+      if (km <= 30) return '🕐 Entrega em 3–4 horas';
+      return '📅 Entrega no mesmo dia';
+    }
+    if (tipo === 'utilitario') {
+      if (km <= 30) return '🕐 Entrega em 2–4 horas';
+      if (km <= 80) return '📅 Entrega no mesmo dia';
+      return '📅 Entrega em 1 dia útil';
+    }
+    if (km <= 50) return '📅 Entrega no mesmo dia';
+    if (km <= 150) return '📅 Entrega em 1 dia útil';
+    return '📦 Entrega em 1–2 dias úteis';
+  }
+
+  return {
+    motoboy: { price: price(motoboy), prazo: prazo(km, 'motoboy'), available: taxado <= motoboy.maxKg },
+    utilitario: { price: price(utilitario), prazo: prazo(km, 'utilitario'), available: taxado <= utilitario.maxKg },
+    van: { price: price(van), prazo: prazo(km, 'van'), available: taxado <= van.maxKg }
+  };
+}
+
+// ── RADAR MAP SVG RENDERER ───────────────────────────────────────────────────
+function renderMap(orig, dest, distKm) {
+  const svg = document.getElementById('map-svg');
+  const placeholder = document.getElementById('map-placeholder');
+  const W = 700, H = 320;
+
+  // Coordinate scaling bounds
+  const minLat = Math.min(orig.lat, dest.lat) - 0.06;
+  const maxLat = Math.max(orig.lat, dest.lat) + 0.06;
+  const minLng = Math.min(orig.lng, dest.lng) - 0.06;
+  const maxLng = Math.max(orig.lng, dest.lng) + 0.06;
+  const latRange = maxLat - minLat || 0.1;
+  const lngRange = maxLng - minLng || 0.1;
+
+  function toXY(lat, lng) {
+    const x = ((lng - minLng) / lngRange) * (W - 140) + 70;
+    const y = H - (((lat - minLat) / latRange) * (H - 100) + 50);
+    return { x, y };
+  }
+
+  const o = toXY(orig.lat, orig.lng);
+  const d = toXY(dest.lat, dest.lng);
+
+  // Curved Bezier control point calculation
+  const mx = (o.x + d.x) / 2;
+  const my = Math.min(o.y, d.y) - 50;
+
+  // Grid background
+  let gridLines = '';
+  for (let i = 1; i < 7; i++) {
+    const x = i * (W / 7);
+    const y = i * (H / 6);
+    gridLines += `<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="rgba(255,255,255,0.025)" stroke-width="1"/>`;
+    gridLines += `<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="rgba(255,255,255,0.025)" stroke-width="1"/>`;
+  }
+
+  // Neon route details
+  const pathD = `M${o.x},${o.y} Q${mx},${my} ${d.x},${d.y}`;
+  const pathLen = Math.sqrt((d.x-o.x)**2 + (d.y-o.y)**2) * 1.35;
+  const vehicleText = calcState.mod === 'motoboy' ? '🛵' : (calcState.mod === 'utilitario' ? '🚐' : '🚚');
+
+  svg.innerHTML = `
+    <defs>
+      <radialGradient id="bg-grad" cx="50%" cy="50%" r="75%">
+        <stop offset="0%" stop-color="#0b1528"/>
+        <stop offset="100%" stop-color="#030712"/>
+      </radialGradient>
+      <filter id="glow-neon">
+        <feGaussianBlur stdDeviation="4" result="blur"/>
+        <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+      </filter>
+    </defs>
+    
+    <!-- Background -->
+    <rect width="${W}" height="${H}" fill="url(#bg-grad)"/>
+    
+    <!-- Grid System -->
+    ${gridLines}
+    
+    <!-- Outer radar range circle -->
+    <circle cx="${W/2}" cy="${H/2}" r="140" fill="none" stroke="rgba(251, 191, 36, 0.02)" stroke-width="1"/>
+    <circle cx="${W/2}" cy="${H/2}" r="80" fill="none" stroke="rgba(251, 191, 36, 0.02)" stroke-width="1"/>
+    
+    <!-- Neon Bezier glowing track -->
+    <path d="${pathD}" fill="none" stroke="var(--yellow-glow)" stroke-width="10" stroke-linecap="round" filter="url(#glow-neon)" />
+    <path id="route-path" d="${pathD}" fill="none" stroke="var(--yellow)" stroke-width="3" stroke-linecap="round"
+      stroke-dasharray="${pathLen}" stroke-dashoffset="${pathLen}" style="animation: drawRoute 1.6s ease-out forwards" />
+    
+    <!-- Vehicle animating along curve -->
+    <text class="map-vehicle" style="offset-path: path('${pathD}');">
+      ${vehicleText}
+    </text>
+    
+    <!-- Origin marker -->
+    <circle cx="${o.x}" cy="${o.y}" r="16" fill="rgba(59,130,246,0.15)" stroke="var(--blue)" stroke-width="2"/>
+    <circle cx="${o.x}" cy="${o.y}" r="6" fill="var(--blue)"/>
+    <circle cx="${o.x}" cy="${o.y}" r="3" fill="#fff"/>
+    
+    <!-- Destination marker -->
+    <circle cx="${d.x}" cy="${d.y}" r="16" fill="rgba(251,191,36,0.15)" stroke="var(--yellow)" stroke-width="2" style="animation: pulse-map 2s infinite" />
+    <circle cx="${d.x}" cy="${d.y}" r="6" fill="var(--yellow)"/>
+    <circle cx="${d.x}" cy="${d.y}" r="3" fill="#0b1426"/>
+    
+    <!-- Node Labels -->
+    <g transform="translate(${o.x - 35}, ${o.y + 20})">
+      <rect width="70" height="20" rx="4" fill="rgba(37,99,235,0.85)"/>
+      <text x="35" y="13" text-anchor="middle" fill="#fff" font-size="9" font-family="Plus Jakarta Sans,sans-serif" font-weight="700">ORIGEM</text>
+    </g>
+    
+    <g transform="translate(${d.x - 35}, ${d.y + 20})">
+      <rect width="70" height="20" rx="4" fill="rgba(217,119,6,0.9)"/>
+      <text x="35" y="13" text-anchor="middle" fill="#030712" font-size="9" font-family="Plus Jakarta Sans,sans-serif" font-weight="800">DESTINO</text>
+    </g>
+    
+    <!-- Route Distance Tag -->
+    <g transform="translate(${mx - 45}, ${my - 28})">
+      <rect width="90" height="24" rx="6" fill="rgba(3,7,18,0.92)" stroke="rgba(251,191,36,0.3)" stroke-width="1"/>
+      <text x="45" y="16" text-anchor="middle" fill="var(--yellow)" font-size="12" font-family="Outfit,sans-serif" font-weight="800">${distKm} km</text>
+    </g>
+    
+    <style>
+      @keyframes drawRoute { to { stroke-dashoffset: 0; } }
+      @keyframes pulse-map { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.1);opacity:0.6} }
+    </style>
+  `;
+
+  placeholder.style.display = 'none';
+  svg.style.display = 'block';
+}
+
+// ── MAIN CALCULATION FUNCTION ────────────────────────────────────────────────
+async function calcular() {
+  const origem = document.getElementById('inp-origem').value.trim();
+  const destino = document.getElementById('inp-destino').value.trim();
+  const peso = parseFloat(document.getElementById('inp-peso').value) || 0;
+  const comp = parseFloat(document.getElementById('inp-comp').value) || 0;
+  const larg = parseFloat(document.getElementById('inp-larg').value) || 0;
+  const alt = parseFloat(document.getElementById('inp-alt').value) || 0;
+
+  if (!origem || !destino) { showToast('⚠️ Informe origem e destino!'); return; }
+  if (peso <= 0) { showToast('⚠️ Informe o peso da carga!'); return; }
+
+  const btn = document.getElementById('calc-btn');
+  btn.classList.add('loading');
+
+  try {
+    // Geocode addresses deterministically
+    const [oGeo, dGeo] = await Promise.all([geocodeAddress(origem), geocodeAddress(destino)]);
+    
+    // Distance matrix
+    const route = await getDistanceMatrix(oGeo, dGeo);
+
+    // Cubagem formula
+    let cubado = 0, taxado = peso;
+    if (comp > 0 && larg > 0 && alt > 0) {
+      cubado = +((comp * larg * alt) / 6000).toFixed(2);
+      taxado = Math.max(peso, cubado);
+    }
+
+    // Default Modality selector
+    let initialMod = 'motoboy';
+    if (taxado > 30 && taxado <= 500) {
+      initialMod = 'utilitario';
+    } else if (taxado > 500) {
+      initialMod = 'van';
+    }
+
+    // Prices calculation
+    const prices = calcPrices(route.km, taxado);
+
+    // Save state
+    calcState = { origem: oGeo.city || origem, destino: dGeo.city || destino,
+      distKm: route.km, peso, cubado, taxado, mod: initialMod,
+      origAddr: origem, destAddr: destino, prices };
+
+    // Update UI elements
+    document.getElementById('r-origem').textContent = oGeo.city || origem;
+    document.getElementById('r-destino').textContent = dGeo.city || destino;
+    document.getElementById('r-dist').textContent = route.km + ' km';
+    document.getElementById('r-tempo').textContent = route.duration;
+
+    // Cubagem tag
+    if (cubado > 0) {
+      document.getElementById('r-cubado').textContent = cubado;
+      document.getElementById('r-taxado').textContent = taxado;
+      document.getElementById('cubagem-info').style.display = 'block';
+    } else {
+      document.getElementById('cubagem-info').style.display = 'none';
+    }
+
+    // Display modality rates
+    ['motoboy', 'utilitario', 'van'].forEach(mod => {
+      const p = prices[mod];
+      document.getElementById('p-' + mod).textContent = p.price.toFixed(2).replace('.', ',');
+      document.getElementById('prazo-' + mod).textContent = p.prazo;
+      const card = document.getElementById('mod-' + mod);
+      
+      if (!p.available) {
+        card.style.opacity = '0.4';
+        card.style.pointerEvents = 'none';
+        card.querySelector('.mod-price').innerHTML = '<span style="color:var(--muted);font-size:13px">Acima do limite</span>';
+      } else {
+        card.style.opacity = '1';
+        card.style.pointerEvents = 'auto';
+      }
+    });
+
+    // Toggle showing results
+    const results = document.getElementById('calc-results');
+    results.classList.add('show');
+
+    // Auto-select corresponding category card
+    selectMod(initialMod);
+
+    // Dynamic map draw
+    renderMap(route.origCoord, route.destCoord, route.km);
+
+    showToast('✅ Cálculo realizado com sucesso!');
+  } catch(e) {
+    showToast('❌ Erro ao calcular. Tente novamente.');
+    console.error(e);
+  } finally {
+    btn.classList.remove('loading');
+  }
+}
+
+// ── MODALITY CARDS SELECTION ──────────────────────────────────────────────────
+function selectMod(mod) {
+  // If card is disabled (not available) do nothing
+  const card = document.getElementById('mod-' + mod);
+  if (card && card.style.opacity === '0.4') return;
+
+  document.querySelectorAll('.mod-card').forEach(c => c.classList.remove('selected'));
+  if (card) card.classList.add('selected');
+  calcState.mod = mod;
+  
+  document.getElementById('wa-btn').disabled = false;
+  document.getElementById('sched-btn').disabled = false;
+
+  // Redraw path/vehicle on selected rate card changed
+  if (calcState.distKm > 0) {
+    calcularXYAndRender();
+  }
+}
+
+// Redraw map helpers
+function calcularXYAndRender() {
+  geocodeAddress(calcState.origAddr).then(oGeo => {
+    geocodeAddress(calcState.destAddr).then(dGeo => {
+      renderMap(oGeo, dGeo, calcState.distKm);
+    });
+  });
+}
+
+// ── WHATSAPP REDIRECT MESSAGE ────────────────────────────────────────────────
+function solicitarWhatsApp() {
+  if (!calcState.mod) { showToast('Selecione uma modalidade!'); return; }
+  const p = calcState.prices[calcState.mod];
+  const modNames = { motoboy: 'Motoboy Expresso', utilitario: 'Utilitário', van: 'Van / Baú' };
+  const msg = encodeURIComponent(
+    `🚀 *Solicitação de Entrega — VeloX*\n\n` +
+    `📍 *Origem:* ${calcState.origAddr}\n` +
+    `🏁 *Destino:* ${calcState.destAddr}\n` +
+    `📏 *Distância:* ${calcState.distKm} km\n` +
+    `⚖️ *Peso real:* ${calcState.peso} kg\n` +
+    `📦 *Peso taxado:* ${calcState.taxado} kg\n\n` +
+    `🚗 *Modalidade:* ${modNames[calcState.mod]}\n` +
+    `💰 *Orçamento:* R$ ${p.price.toFixed(2)}\n` +
+    `${p.prazo}\n\n` +
+    `Aguardo confirmação! ✅`
+  );
+  window.open(`https://wa.me/5511999991234?text=${msg}`, '_blank');
+}
+
+// ── CONNECT CALCULATOR TO WEB AGENDAMENTO FORM ───────────────────────────────
+function agendarNoSite() {
+  if (!calcState.mod) { showToast('Selecione uma modalidade!'); return; }
+  
+  // Fill Contact form fields
+  document.getElementById('cf-col').value = calcState.origAddr;
+  document.getElementById('cf-ent').value = calcState.destAddr;
+  
+  const modNames = { motoboy: 'Motoboy Expresso', utilitario: 'Utilitário', van: 'Van / Baú' };
+  const p = calcState.prices[calcState.mod];
+  
+  document.getElementById('cf-obs').value = 
+    `Solicitado pela Calculadora VeloX:\n` +
+    `- Veículo: ${modNames[calcState.mod]}\n` +
+    `- Distância: ${calcState.distKm} km\n` +
+    `- Peso taxado: ${calcState.taxado} kg\n` +
+    `- Orçamento Prévio: R$ ${p.price.toFixed(2).replace('.', ',')}`;
+  
+  // Pre-fill periods and dates
+  document.getElementById('cf-periodo').value = 'Urgente';
+  
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('cf-data').value = today;
+  
+  // Redirect
+  showPage('contact');
+  showToast('📋 Dados da calculadora copiados para o formulário!');
+}
+
+// ── MOCK SYSTEM DATA ──────────────────────────────────────────────────────────
+const MOCK_ORDERS = {
+  'VLX-2026-00001': {
+    mod: '🛵 Motoboy Expresso', dest: 'João Silva',
+    status: 'Entregue', statusClass: 'status-ok',
+    events: [
+      { name: 'Entregue ao destinatário', local: 'Av. Paulista, 1500 — São Paulo, SP', time: '31/05/2026 14:22', icon: '✅', cls: 'active' },
+      { name: 'Saiu para entrega', local: 'Base VeloX Consolação — São Paulo, SP', time: '31/05/2026 13:45', icon: '🛵', cls: 'done' },
+      { name: 'Coleta realizada', local: 'Rua Augusta, 200 — São Paulo, SP', time: '31/05/2026 13:10', icon: '📦', cls: 'done' },
+      { name: 'Pedido confirmado', local: 'Sistema VeloX', time: '31/05/2026 12:58', icon: '✔️', cls: 'done' }
+    ]
+  },
+  'VLX-2026-00002': {
+    mod: '🚐 Utilitário', dest: 'Maria Ferreira',
+    status: 'Em trânsito', statusClass: 'status-transit',
+    events: [
+      { name: 'Em rota de entrega', local: 'Rodovia Anhanguera km 34 — São Paulo, SP', time: '31/05/2026 15:05', icon: '🚐', cls: 'transit' },
+      { name: 'Coleta realizada', local: 'Rua do Comércio, 88 — Campinas, SP', time: '31/05/2026 10:30', icon: '📦', cls: 'done' },
+      { name: 'Pedido confirmado', local: 'Sistema VeloX', time: '31/05/2026 09:15', icon: '✔️', cls: 'done' }
+    ]
+  },
+  'VLX-2026-00003': {
+    mod: '🚚 Van / Baú', dest: 'Carlos Empresa LTDA',
+    status: 'Aguardando coleta', statusClass: 'status-pending',
+    events: [
+      { name: 'Motoboy a caminho para coleta', local: 'Previsto: Rua XV de Novembro, 400 — Santos, SP', time: 'Previsão: 31/05/2026 17:00', icon: '⏳', cls: 'transit' },
+      { name: 'Pedido confirmado e agendado', local: 'Sistema VeloX', time: '31/05/2026 14:50', icon: '✔️', cls: 'done' }
+    ]
+  }
+};
+
+// ── TRACKING RENDER ENGINE ───────────────────────────────────────────────────
+function rastrear() {
+  const code = document.getElementById('track-code').value.trim().toUpperCase();
+  if (!code) { showToast('⚠️ Digite o código de rastreamento!'); return; }
+  
+  // Search Mock orders
+  let order = MOCK_ORDERS[code];
+  
+  // Dynamic Local Database fallback
+  if (!order) {
+    const shipments = getShipments();
+    order = shipments[code];
+  }
+  
+  if (!order) { 
+    showToast('❌ Código não encontrado. Experimente os códigos de teste!'); 
+    return; 
+  }
+
+  document.getElementById('tl-code').textContent = code;
+  document.getElementById('tl-mod').textContent = order.mod;
+  document.getElementById('tl-dest').textContent = order.dest;
+  const badge = document.getElementById('tl-badge');
+  badge.textContent = order.status;
+  badge.className = 'tl-status-badge ' + order.statusClass;
+
+  const evContainer = document.getElementById('tl-events');
+  evContainer.innerHTML = order.events.map(ev => `
+    <div class="tl-event">
+      <div class="tl-dot ${ev.cls}">${ev.icon}</div>
+      <div class="tl-content">
+        <div class="tl-evname${ev.cls === 'active' ? ' active' : ''}">${ev.name}</div>
+        <div class="tl-local">${ev.local}</div>
+        <div class="tl-time">${ev.time}</div>
+      </div>
+    </div>
+  `).join('');
+
+  const tl = document.getElementById('timeline');
+  tl.classList.add('show');
+  
+  setTimeout(() => {
+    tl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 100);
+}
+
+// ── SUBMIT REQUEST & PERSIST NEW LOCAL SHIPMENT ────────────────────────────────
+function enviarContato() {
+  const nome = document.getElementById('cf-nome').value.trim();
+  const tel = document.getElementById('cf-tel').value.trim();
+  const col = document.getElementById('cf-col').value.trim();
+  const ent = document.getElementById('cf-ent').value.trim();
+  const date = document.getElementById('cf-data').value;
+  const periodo = document.getElementById('cf-periodo').value;
+  const obs = document.getElementById('cf-obs').value.trim();
+
+  if (!nome || !tel || !col || !ent) {
+    showToast('⚠️ Preencha os campos obrigatórios!');
+    return;
+  }
+
+  // Create a brand new real simulated shipment
+  const codeNum = Math.floor(10000 + Math.random() * 90000);
+  const code = `VLX-2026-${codeNum}`;
+  
+  // Read vehicle modality
+  let modType = '🛵 Motoboy Expresso';
+  if (obs.includes('Utilitário')) {
+    modType = '🚐 Utilitário';
+  } else if (obs.includes('Van / Baú')) {
+    modType = '🚚 Van / Baú';
+  }
+
+  const shipment = {
+    mod: modType,
+    dest: nome,
+    orig: col,
+    destAddr: ent,
+    status: 'Aguardando coleta',
+    statusClass: 'status-pending',
+    events: [
+      { name: 'Aguardando coleta agendada', local: col, time: `Agendado: ${date || 'Hoje'} (${periodo || 'Comercial'})`, icon: '⏳', cls: 'active' },
+      { name: 'Pedido confirmado e aprovado', local: 'Base Central VeloX', time: new Date().toLocaleString('pt-BR'), icon: '✔️', cls: 'done' }
+    ]
+  };
+
+  saveShipment(code, shipment);
+
+  // Pre-render the success UI
+  document.getElementById('contact-form-fields').style.display = 'none';
+  
+  const successPanel = document.getElementById('submit-success');
+  successPanel.innerHTML = `
+    <div class="big-check">✅</div>
+    <h4>Agendamento Confirmado!</h4>
+    <p style="margin-bottom: 16px;">Sua solicitação foi registrada com sucesso.</p>
+    
+    <div style="background: rgba(251, 191, 36, 0.08); border: 1px solid rgba(251, 191, 36, 0.25); border-radius: 8px; padding: 18px; margin-bottom: 24px; position:relative;">
+      <div style="font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; font-weight:700;">Código de Rastreamento</div>
+      <div style="font-family: var(--font-display); font-size: 26px; font-weight: 900; color: var(--yellow); letter-spacing: 1.5px; margin-top: 6px;">${code}</div>
+      <button class="nav-cta" style="margin-top: 14px; padding: 6px 14px; font-size: 11px;" onclick="copyTrackingCode('${code}')">📋 Copiar Código</button>
+    </div>
+    
+    <p style="font-size: 14px; color: var(--muted); margin-bottom: 24px;">Use este código na aba "Rastreamento" para monitorar sua entrega em tempo real.</p>
+    
+    <div style="display: flex; gap: 14px; justify-content: center; flex-wrap:wrap;">
+      <button class="btn-primary" onclick="irParaRastreamento('${code}')">🔍 Rastrear Agora</button>
+      <button class="btn-secondary" onclick="resetForm()">Agendar Novo</button>
+    </div>
+  `;
+  successPanel.classList.add('show');
+}
+
+function copyTrackingCode(code) {
+  navigator.clipboard.writeText(code);
+  showToast('📋 Código copiado!');
+}
+
+function irParaRastreamento(code) {
+  showPage('tracking');
+  document.getElementById('track-code').value = code;
+  rastrear();
+}
+
+function resetForm() {
+  document.getElementById('cf-nome').value = '';
+  document.getElementById('cf-tel').value = '';
+  document.getElementById('cf-col').value = '';
+  document.getElementById('cf-ent').value = '';
+  document.getElementById('cf-obs').value = '';
+  document.getElementById('cf-periodo').value = '';
+  document.getElementById('cf-data').value = '';
+  document.getElementById('contact-form-fields').style.display = 'block';
+  document.getElementById('submit-success').classList.remove('show');
+  showPage('home');
+}
+
+// ── KEYBOARD SHORTCUTS ────────────────────────────────────────────────────────
+document.getElementById('inp-destino').addEventListener('keydown', e => {
+  if (e.key === 'Enter') calcular();
+});
+</script>
+</body>
+</html>
